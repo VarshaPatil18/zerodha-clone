@@ -2,6 +2,8 @@
 
 Practise trading Indian stocks with ₹1,00,000 of pretend money.
 
+**[Try it live](https://mockstreet.vercel.app)**
+
 ![The MockStreet dashboard](docs/dashboard.jpg)
 
 New investors usually make their first mistakes with real money. MockStreet lets them place orders, watch their profit and loss change, and start again for free.
