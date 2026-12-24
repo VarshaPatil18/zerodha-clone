@@ -56,11 +56,12 @@ api/index.js             entry point on Vercel
 - **The server sets the price.** The browser sends only the stock and quantity, so nobody can choose their own market price.
 - **Orders use database transactions.** The account and the order are saved together. A test sends ten orders at once and checks that the same money is never spent twice.
 - **Limit orders set money or shares aside.** You can't promise the same shares to two orders.
-- **Prices depend only on the stock and the time.** Nothing needs to run in the background, and every server shows the same price.
+- **Prices depend only on the stock and the time.** Nothing needs to run in the background, and every server shows the same price. Old prices can be calculated again, so a limit order still runs if its price was reached while you were away.
 
 ### Known limits
 
-- Waiting limit orders are checked when you open or use the app. If a price is reached and then lost while you are away, the order does not run.
+- While you are away, waiting limit orders are checked against one price a minute, so a price that lasts only a few seconds can be missed.
+- One account can have 50 orders waiting at a time.
 - The market never closes, and there are no brokerage fees or taxes.
 - The login attempt limit is counted separately on each server.
 
@@ -70,7 +71,7 @@ Passwords are hashed with bcrypt. The login is a signed cookie that page scripts
 
 ## Deploy
 
-The repository is set up for Vercel with a MongoDB Atlas database. Set `MONGO_URL` and `JWT_SECRET` in the project's environment variables. [`backend/.env.example`](backend/.env.example) explains both.
+The repository is set up for Vercel with a MongoDB Atlas database. Set `MONGO_URL` and `JWT_SECRET` in the project's environment variables. [`backend/.env.example`](backend/.env.example) explains both. The API runs in Mumbai (`bom1` in `vercel.json`) to be close to the database, so change that if yours is somewhere else.
 
 ## History
 

@@ -33,20 +33,20 @@ export default function Orders() {
         <div className="table-scroll">
           <table>
             <thead>
-              <tr><th>Stock</th><th>Side</th><th>Type</th><th>Qty</th><th>Price</th><th>Status</th><th>Time</th></tr>
+              <tr><th>Stock</th><th>Side</th><th>Status</th><th>Type</th><th>Qty</th><th>Price</th><th>Time</th></tr>
             </thead>
             <tbody>
               {portfolio.orders.map((o) => (
                 <tr key={o.id}>
                   <th scope="row">{o.symbol}</th>
                   <td><span className={`tag ${o.side === "BUY" ? "tag-buy" : "tag-sell"}`}>{o.side === "BUY" ? "Buy" : "Sell"}</span></td>
-                  <td>{o.type === "MARKET" ? "Market" : `Limit ${rupees(o.limitPrice)}`}</td>
-                  <td>{o.qty}</td>
-                  <td>{o.fillPrice ? rupees(o.fillPrice) : "–"}</td>
                   <td>
                     {statusText[o.status]}
                     {o.status === "OPEN" && <button className="link" disabled={cancelling === o.id} aria-label={`Cancel ${o.symbol} order`} onClick={() => cancel(o.id)}>Cancel</button>}
                   </td>
+                  <td>{o.type === "MARKET" ? "Market" : `Limit ${rupees(o.limitPrice)}`}</td>
+                  <td>{o.qty}</td>
+                  <td>{o.fillPrice ? rupees(o.fillPrice) : "–"}</td>
                   <td>{when.format(new Date(o.createdAt))}</td>
                 </tr>
               ))}

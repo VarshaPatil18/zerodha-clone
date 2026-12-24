@@ -12,6 +12,7 @@ export default function OrderWindow({ symbol, side, onClose }) {
 
   const dialog = useRef(null);
   const qtyInput = useRef(null);
+  const sending = useRef(false); // stops fast repeated clicks from placing the order twice
   const [type, setType] = useState("MARKET");
   const [qtyText, setQtyText] = useState("1");
   const [priceText, setPriceText] = useState((stock.price / 100).toFixed(2));
@@ -29,8 +30,10 @@ export default function OrderWindow({ symbol, side, onClose }) {
 
   async function submit(event) {
     event.preventDefault();
+    if (sending.current) return;
     if (qty < 1) return setState({ busy: false, error: "Enter a whole number of shares.", done: null });
     if (type === "LIMIT" && !limitPrice) return setState({ busy: false, error: "Enter a price such as 1555.45.", done: null });
+    sending.current = true;
     setState({ busy: true, error: "", done: null });
     try {
       const done = await api("/orders", { method: "POST", body: { symbol, side, type, qty, limitPrice } });
@@ -38,6 +41,8 @@ export default function OrderWindow({ symbol, side, onClose }) {
       refresh();
     } catch (e) {
       setState({ busy: false, error: e.message, done: null });
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -68,7 +73,7 @@ export default function OrderWindow({ symbol, side, onClose }) {
             ))}
           </fieldset>
           <div className="fields">
-            <label>Quantity<input ref={qtyInput} inputMode="numeric" value={qtyText} onChange={(e) => setQtyText(e.target.value)} /></label>
+            <label>Quantity<input ref={qtyInput} inputMode="numeric" maxLength="6" value={qtyText} onChange={(e) => setQtyText(e.target.value)} /></label>
             <label>Price (₹)<input inputMode="decimal" disabled={type === "MARKET"} value={type === "MARKET" ? "Market price" : priceText} onChange={(e) => setPriceText(e.target.value)} /></label>
           </div>
           <p className="hint">

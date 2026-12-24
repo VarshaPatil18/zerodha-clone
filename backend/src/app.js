@@ -24,7 +24,11 @@ function createApp({ maxAttempts = 20 } = {}) {
 
   // Express finds error handlers by their four arguments.
   app.use((error, req, res, _next) => {
-    if (error instanceof ZodError) return res.status(400).json({ error: error.issues[0].message });
+    if (error instanceof ZodError) {
+      const { message } = error.issues[0];
+      // The library's own messages start with "Invalid" and are written for programmers.
+      return res.status(400).json({ error: message.startsWith("Invalid") ? "Invalid request" : message });
+    }
     if (error instanceof TradeError) return res.status(400).json({ error: error.message });
     if (error instanceof mongoose.Error.DocumentNotFoundError) return res.status(401).json({ error: "Please log in" });
     if (error.status >= 400 && error.status < 500) return res.status(error.status).json({ error: "Invalid request" });

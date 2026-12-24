@@ -20,15 +20,17 @@ const publicUser = (user) => ({ name: user.name, email: user.email });
 
 module.exports = function authRoutes({ maxAttempts }) {
   const router = express.Router();
-  const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: maxAttempts,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many attempts. Try again in 15 minutes." },
-  });
+  const limiter = (options) =>
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: maxAttempts,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { error: "Too many attempts. Try again in 15 minutes." },
+      ...options,
+    });
 
-  router.post("/signup", limiter, async (req, res) => {
+  router.post("/signup", limiter(), async (req, res) => {
     const body = signupBody.parse(req.body);
     const passwordHash = await hashPassword(body.password);
     let user;
@@ -46,7 +48,8 @@ module.exports = function authRoutes({ maxAttempts }) {
     res.status(201).json(publicUser(user));
   });
 
-  router.post("/login", limiter, async (req, res) => {
+  // Many people can share one address, such as a college network, so only failed logins count.
+  router.post("/login", limiter({ skipSuccessfulRequests: true }), async (req, res) => {
     const body = loginBody.parse(req.body);
     const user = await User.findOne({ email: body.email });
     if (!(await passwordMatches(body.password, user?.passwordHash)) || !user) {

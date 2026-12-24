@@ -48,9 +48,11 @@ router.get("/market/:symbol/history", (req, res) => {
 /** Everything the dashboard shows, in one request. */
 router.get("/portfolio", requireLogin, async (req, res) => {
   await orders.settleOpenOrders(req.userId);
-  const [account, recent] = await Promise.all([
-    Account.findOne({ user: req.userId }).lean(),
-    Order.find({ user: req.userId }).sort({ createdAt: -1 }).limit(100).lean(),
+  const user = req.userId;
+  const [account, waiting, finished] = await Promise.all([
+    Account.findOne({ user }).lean(),
+    Order.find({ user, status: "OPEN" }).lean(), // always all of them, so each can be cancelled
+    Order.find({ user, status: { $ne: "OPEN" } }).sort({ createdAt: -1 }).limit(100).lean(),
   ]);
   if (!account) return res.status(401).json({ error: "Please log in" });
   res.json({
@@ -59,7 +61,7 @@ router.get("/portfolio", requireLogin, async (req, res) => {
     lockedCash: account.lockedCash,
     realised: account.realised,
     holdings: account.holdings,
-    orders: recent.map(publicOrder),
+    orders: [...waiting, ...finished].sort((a, b) => b.createdAt - a.createdAt).map(publicOrder),
   });
 });
 

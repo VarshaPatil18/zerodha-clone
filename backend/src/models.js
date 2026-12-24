@@ -44,6 +44,7 @@ const orderSchema = new Schema(
     limitPrice: { type: Number, default: null },
     fillPrice: { type: Number, default: null },
     status: { type: String, enum: ["OPEN", "FILLED", "CANCELLED"], required: true },
+    checkedAt: Date, // a waiting order was last looked at then (never, if empty)
   },
   { timestamps: true },
 );

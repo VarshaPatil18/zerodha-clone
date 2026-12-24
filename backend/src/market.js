@@ -25,8 +25,6 @@ const STOCKS = [
   ["M&M", "Mahindra & Mahindra", 779.8],
 ].map(([symbol, name, base]) => ({ symbol, name, base: Math.round(base * 100) }));
 
-const bySymbol = new Map(STOCKS.map((stock) => [stock.symbol, stock]));
-
 /** Turns text into a repeatable number from 0 up to 1 (FNV-1a hash). */
 function hash(text) {
   let h = 2166136261;
@@ -48,14 +46,21 @@ const WAVES = [
   [0.003, 11 * 60 * 1000],
 ];
 
+// Each stock starts its waves at a different point, so they don't all move together.
+const bySymbol = new Map(
+  STOCKS.map((stock) => {
+    const phases = WAVES.map((_, i) => hash(`${stock.symbol}:wave${i}`) * 2 * Math.PI);
+    return [stock.symbol, { ...stock, phases }];
+  }),
+);
+
 function priceAt(symbol, time) {
   const stock = bySymbol.get(symbol);
   if (!stock) return null;
   const tick = Math.floor(time / TICK_MS);
   let move = (hash(`${symbol}:${tick}`) - 0.5) * 0.002;
   WAVES.forEach(([size, period], i) => {
-    const phase = hash(`${symbol}:wave${i}`) * 2 * Math.PI;
-    move += size * Math.sin((2 * Math.PI * tick * TICK_MS) / period + phase);
+    move += size * Math.sin((2 * Math.PI * tick * TICK_MS) / period + stock.phases[i]);
   });
   return Math.round((stock.base * (1 + move)) / 5) * 5; // Indian prices move in 5 paise steps
 }
@@ -86,4 +91,17 @@ function history(symbol, time = Date.now()) {
   });
 }
 
-module.exports = { TICK_MS, STOCKS, priceAt, quote, allQuotes, history, startOfDayInIndia };
+/**
+ * Finds the first acceptable price after `since`, looking once a minute and then at `now`.
+ * Old prices can be calculated again, so orders don't miss a price while nobody is watching.
+ */
+function firstPrice(symbol, since, now, isAcceptable) {
+  for (let time = since + 60_000; time < now; time += 60_000) {
+    const price = priceAt(symbol, time);
+    if (isAcceptable(price)) return { time, price };
+  }
+  const price = priceAt(symbol, now);
+  return isAcceptable(price) ? { time: now, price } : null;
+}
+
+module.exports = { TICK_MS, STOCKS, priceAt, quote, allQuotes, history, firstPrice, startOfDayInIndia };

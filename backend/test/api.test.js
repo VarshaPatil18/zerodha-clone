@@ -7,6 +7,7 @@ const { createApp } = require("../src/app");
 const { connect } = require("../src/db");
 const { Account, Order } = require("../src/models");
 const { STARTING_CASH } = require("../src/config");
+const { priceAt } = require("../src/market");
 
 process.env.JWT_SECRET = "test-secret-that-is-long-enough-for-tests";
 let mongo;
@@ -166,4 +167,80 @@ test("too many login attempts are slowed down", async () => {
 test("unknown addresses and broken JSON give clear errors", async () => {
   await request(app).get("/api/nope").expect(404);
   await request(app).post("/api/auth/login").set("Content-Type", "application/json").send("{oops").expect(400);
+});
+
+test("a limit order runs even if its price was reached while nobody was looking", async () => {
+  const { agent } = await newTrader();
+  const { id } = (await agent.post("/api/orders").send(buy({ type: "LIMIT", limitPrice: 10_000 })).expect(201)).body;
+  // Pretend the order was placed three days ago, with a limit the price passed since then but not now.
+  const now = Date.now();
+  const placed = now - 3 * 24 * 60 * 60 * 1000;
+  let lowest = Infinity;
+  for (let at = placed + 60_000; at < now; at += 60_000) lowest = Math.min(lowest, priceAt("ITC", at));
+  const limitPrice = lowest + 5;
+  const saved = await Order.findByIdAndUpdate(id, { limitPrice, createdAt: new Date(placed), checkedAt: new Date(placed) }, { timestamps: false, overwriteImmutable: true });
+  await Account.updateOne({ user: saved.user }, { cash: STARTING_CASH - 10 * limitPrice, lockedCash: 10 * limitPrice });
+  assert.ok(priceAt("ITC", now) > limitPrice, "the price has moved away again");
+
+  const mine = await portfolio(agent);
+  assert.equal(mine.orders[0].status, "FILLED");
+  assert.ok(mine.orders[0].fillPrice <= limitPrice);
+  assert.deepEqual([mine.lockedCash, mine.cash], [0, STARTING_CASH - 10 * mine.orders[0].fillPrice]);
+});
+
+test("a waiting order stays visible however many orders follow it", async () => {
+  const { agent } = await newTrader();
+  const waiting = (await agent.post("/api/orders").send(buy({ qty: 1, type: "LIMIT", limitPrice: 10_000 })).expect(201)).body;
+  const { user } = await Order.findById(waiting.id);
+  await Order.insertMany(Array.from({ length: 120 }, () => ({ user, symbol: "ITC", side: "BUY", type: "MARKET", qty: 1, fillPrice: 20_000, status: "FILLED" })));
+  const { orders } = await portfolio(agent);
+  assert.ok(orders.some((o) => o.id === waiting.id));
+  assert.equal(orders.length, 101);
+});
+
+test("one account can't pile up endless waiting orders", async () => {
+  const { agent } = await newTrader();
+  const wait = () => agent.post("/api/orders").send(buy({ qty: 1, type: "LIMIT", limitPrice: 5 }));
+  const { user } = await Order.findById((await wait().expect(201)).body.id);
+  await Order.insertMany(Array.from({ length: 49 }, () => ({ user, symbol: "ITC", side: "BUY", type: "LIMIT", qty: 1, limitPrice: 5, status: "OPEN" })));
+  const res = await wait().expect(400);
+  assert.match(res.body.error, /50 orders waiting/);
+  await agent.post("/api/orders").send(buy({ qty: 1 })).expect(201); // buying now still works
+});
+
+test("logging in successfully doesn't use up attempts", async () => {
+  const { email } = await newTrader();
+  const strict = createApp({ maxAttempts: 2 });
+  for (let i = 0; i < 4; i++) {
+    await request(strict).post("/api/auth/login").send({ email, password: "correct horse" }).expect(200);
+  }
+});
+
+test("error messages never show validation jargon", async () => {
+  const res = await request(app).post("/api/auth/signup").expect(400);
+  assert.equal(res.body.error, "Invalid request");
+});
+
+test("buying more, selling part and selling the rest keeps every paisa", async () => {
+  const { agent } = await newTrader();
+  for (const [side, qty] of [["BUY", 7], ["BUY", 3], ["SELL", 4], ["BUY", 1], ["SELL", 6], ["SELL", 1]]) {
+    await agent.post("/api/orders").send(buy({ side, qty })).expect(201);
+  }
+  const mine = await portfolio(agent);
+  const flow = mine.orders.reduce((sum, o) => sum + (o.side === "SELL" ? 1 : -1) * o.qty * o.fillPrice, 0);
+  assert.deepEqual(mine.holdings, []);
+  assert.equal(mine.cash, STARTING_CASH + flow);
+  assert.equal(mine.realised, flow);
+});
+
+test("shares promised to a waiting sale can't be sold twice, and resets clear them", async () => {
+  const { agent } = await newTrader();
+  await agent.post("/api/orders").send(buy()).expect(201);
+  await agent.post("/api/orders").send(buy({ side: "SELL", qty: 6, type: "LIMIT", limitPrice: 1_000_000 })).expect(201);
+  await agent.post("/api/orders").send(buy({ side: "SELL", qty: 5 })).expect(400);
+  await agent.post("/api/orders").send(buy({ side: "SELL", qty: 4 })).expect(201);
+  assert.deepEqual((await portfolio(agent)).holdings.map((h) => [h.qty, h.lockedQty]), [[6, 6]]);
+  await Promise.all([agent.post("/api/portfolio/reset").expect(204), agent.post("/api/portfolio/reset").expect(204)]);
+  const mine = await portfolio(agent);
+  assert.deepEqual([mine.cash, mine.lockedCash, mine.holdings, mine.orders], [STARTING_CASH, 0, [], []]);
 });
