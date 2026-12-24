@@ -1,40 +1,119 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+:root {
+  --blue: #1f4fd1; --orange: #c9420f; --green: #1b7a3d; --red: #c0322b;
+  --text: #2b2f36; --muted: #666d78; --line: #e4e6ea; --soft: #f6f7f9;
+  color: var(--text); font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
 }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+h1 { font-size: 1.5rem; font-weight: 500; margin: 0 0 1.25rem; }
+h2 { font-size: 1.1rem; font-weight: 600; }
+a { color: var(--blue); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+small { color: var(--muted); }
+.up { color: var(--green); }
+.down { color: var(--red); }
+.empty { color: var(--muted); padding: 1.5rem 0; }
+.error { color: var(--red); margin: .25rem 0; }
+.banner { margin: 0; padding: .5rem 1rem; background: #fff4e0; text-align: center; }
+.centered { min-height: 60vh; display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+.btn { display: inline-block; border: 0; border-radius: 4px; padding: .6rem 1.2rem; background: var(--blue); color: #fff; text-decoration: none; font-weight: 500; }
+.btn:hover:not(:disabled) { filter: brightness(1.12); }
+.btn-sell { background: var(--orange); }
+.btn-grey { background: #e6e8ec; color: var(--text); }
+.btn-large { padding: .85rem 1.6rem; font-size: 1.05rem; }
+.link { border: 0; background: none; color: var(--blue); text-decoration: underline; padding: .25rem; }
+.buy, .sell { border: 0; border-radius: 4px; color: #fff; padding: .3rem .75rem; font-size: .85rem; }
+.buy { background: var(--blue); }
+.sell { background: var(--orange); }
+
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 650; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+.topbar { display: flex; align-items: center; gap: 1.5rem; padding: 0 1.25rem; min-height: 60px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.topbar nav { display: flex; gap: 1.25rem; margin-left: auto; }
+.topbar nav a { color: var(--text); text-decoration: none; padding: .4rem 0; border-bottom: 2px solid transparent; }
+.topbar nav a:hover, .topbar nav a.active { color: var(--orange); }
+.topbar nav a.active { border-color: var(--orange); }
+.profile { display: flex; align-items: center; gap: .5rem; }
+.username { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dashboard { display: grid; grid-template-columns: 360px 1fr; min-height: calc(100vh - 61px); }
+.content { grid-column: 2; padding: 2rem; min-width: 0; }
+.watchlist { grid-column: 1; grid-row: 1; border-right: 1px solid var(--line); }
+.search { display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+.search input { flex: 1; min-width: 0; border: 0; padding: .5rem; }
+.watchlist ul { list-style: none; margin: 0; padding: 0; }
+.watchlist li { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+.watchlist li > div:not(.actions) { display: grid; min-width: 0; }
+.watchlist strong { font-weight: 500; }
+.watchlist .quote { text-align: right; font-variant-numeric: tabular-nums; }
+.watchlist .actions { position: absolute; inset: 0 0 0 auto; display: flex; align-items: center; gap: .5rem; padding: 0 1rem; background: var(--soft); opacity: 0; }
+.watchlist li:hover .actions, .watchlist li:focus-within .actions { opacity: 1; }
+.watchlist .empty { padding: 1rem; }
+
+.hero-number { display: grid; margin-bottom: 1.5rem; }
+.hero-number p { margin: 0; color: var(--muted); }
+.hero-number strong { font-size: 2.4rem; font-weight: 400; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem; }
+section.card > p { margin: 0 0 .25rem; color: var(--muted); }
+section.card > strong { display: block; font-size: 1.35rem; font-weight: 500; }
+
+.table-scroll { overflow-x: auto; position: relative; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: .7rem .6rem; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; font-weight: 400; }
+th:first-child { text-align: left; font-weight: 500; }
+thead th { color: var(--muted); font-size: .85rem; }
+.tag { border-radius: 3px; padding: .1rem .5rem; font-size: .85rem; }
+.tag-buy { background: #e6edff; color: var(--blue); }
+.tag-sell { background: #ffece4; color: #a93509; }
+.funds { max-width: 32rem; border: 1px solid var(--line); border-radius: 8px; padding: .5rem 1.25rem; margin: 0 0 2rem; }
+.funds div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; }
+.funds dt { color: var(--muted); }
+.funds dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.ticket { width: min(480px, calc(100vw - 2rem)); border: 0; border-radius: 8px; padding: 0; box-shadow: 0 12px 48px rgb(0 0 0 / .25); }
+.ticket::backdrop { background: rgb(20 25 35 / .45); }
+.ticket header { color: #fff; padding: .9rem 1.25rem; }
+.ticket header h2, .ticket header p { margin: 0; }
+.is-buy { background: var(--blue); }
+.is-sell { background: var(--orange); }
+.ticket-body { padding: 1.25rem; }
+.ticket-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.chart { height: 150px; margin-bottom: 1rem; }
+.switch { display: flex; gap: 1.25rem; border: 0; padding: 0; margin: 0 0 .75rem; }
+.switch input { margin-right: .4rem; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fields label, .auth label { display: grid; gap: .25rem; color: var(--muted); font-size: .9rem; }
+.fields input, .auth input { width: 100%; border: 1px solid #aeb4bf; border-radius: 4px; padding: .55rem .7rem; font-size: 1rem; color: var(--text); }
+.fields input:disabled { background: var(--soft); color: var(--muted); }
+.hint { font-size: .9rem; }
+
+.auth { max-width: 400px; margin: 8vh auto; padding: 0 1rem; display: grid; gap: 1rem; justify-items: center; }
+.auth form { width: 100%; display: grid; gap: 1rem; }
+.auth h1, .auth form p { margin: 0; }
+.landing { max-width: 1040px; margin: 0 auto; padding: 1.25rem; }
+.landing header { display: flex; justify-content: space-between; align-items: center; }
+.landing main { padding: 12vh 0 4rem; text-align: center; }
+.landing h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; line-height: 1.15; margin-bottom: 1rem; }
+.lead { font-size: 1.2rem; color: var(--muted); margin-bottom: 2rem; }
+.landing .cards { margin-top: 5rem; text-align: left; }
+.landing .card h2 { margin: 0 0 .5rem; }
+.landing footer { border-top: 1px solid var(--line); padding: 1.5rem 0; color: var(--muted); font-size: .9rem; }
+
+@media (max-width: 860px) {
+  .dashboard { display: block; }
+  .content { padding: 1.25rem; }
+  .watchlist { border-right: 0; border-top: 1px solid var(--line); }
+  .topbar { padding: .6rem 1rem; gap: .5rem 1rem; }
+  .topbar nav { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+  .profile { margin-left: auto; }
 }
-
-.nav-link{
-  margin-left: 40px;
-}
-
-#supportHero{
-  background-color: rgb(56, 126, 209);
-  color: white;
-}
-
-#supportHero a{
-  color: white;
-}
-
-#supportWrapper{
-  display: flex;
-  justify-content: space-between;
-  margin: 0 150px;
-}
-
-#supportHero input{
-  padding: 20px 50px;
-  width: 100%;
-  font-size: 20px;
-  border-radius: 10px;
-  border: none;
+/* Touch screens can't hover, so the buttons are always shown. */
+@media (hover: none) {
+  .watchlist li { flex-wrap: wrap; }
+  .watchlist .actions { position: static; opacity: 1; width: 100%; padding: 0; background: none; }
 }
