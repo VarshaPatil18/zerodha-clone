@@ -1,315 +1,75 @@
-<h1 align="center">📈 Zerodha Clone</h1>
+# MockStreet
 
-<p align="center">
-  A Full Stack Stock Trading Platform Clone built using MERN Stack
-</p>
+Practise trading Indian stocks with ₹1,00,000 of pretend money.
 
-<p align="center">
+![The MockStreet dashboard](docs/dashboard.jpg)
 
-<img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
+New investors usually make their first mistakes with real money. MockStreet lets them place orders, watch their profit and loss change, and start again for free.
 
-<img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
+> **Prices are simulated.** They are calculated by a formula, not taken from a stock exchange. This is a student project, not investment advice, and it is not connected to any broker or company.
 
-<img src="https://img.shields.io/badge/Express.js-404D59?style=for-the-badge" />
+## What it does
 
-<img src="https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white" />
+- Sign up and log in, with a separate portfolio for each person
+- Buy and sell at the market price
+- Place limit orders that wait for your price, and cancel them
+- See holdings, average cost, and profit on shares you hold and shares you have sold
+- See the last hour of prices for each stock
+- Reset the account and start again
+- Works on phones and with a keyboard
 
-</p>
+## Run it
 
----
-
-# 🌟 Overview
-
-Zerodha Clone is a full-stack stock trading platform inspired by Zerodha.
-
-This project replicates major functionalities of the Zerodha trading platform using the MERN Stack.
-
-It includes:
-
-- Authentication System
-- Dashboard Analytics
-- Portfolio Management
-- Orders Section
-- Responsive UI
-- REST APIs
-- MongoDB Integration
-
----
-
-# 📚 Table of Contents
-
-- [Tech Stack](#-tech-stack)
-- [Features](#-features)
-- [Folder Structure](#-folder-structure)
-- [Installation](#-installation)
-- [Environment Variables](#-environment-variables)
-- [Screenshots](#-screenshots)
-- [Future Improvements](#-future-improvements)
-- [Deployment](#-deployment)
-- [Contributing](#-contributing)
-- [License](#-license)
-
----
-
-# 💻 Tech Stack
-
-| Frontend | Backend | Database |
-|----------|----------|-----------|
-| React.js | Node.js | MongoDB |
-| Bootstrap 5 | Express.js | MongoDB Atlas |
-| Material UI | REST APIs | Mongoose |
-
----
-
-# 🚀 Features
-
-✅ User Authentication  
-✅ User Authorization  
-✅ Dashboard Analytics  
-✅ Portfolio Management  
-✅ Orders Page  
-✅ Responsive Design  
-✅ REST APIs  
-✅ JWT Authentication  
-✅ MongoDB Integration  
-
----
-
-# 📦 Libraries & Packages
-
-| Package | Purpose |
-|----------|----------|
-| React Router DOM | Client-side routing |
-| Axios | HTTP Requests |
-| JWT | Authentication |
-| Bcrypt | Password Hashing |
-| Mongoose | MongoDB ODM |
-| Express.js | Backend Framework |
-| Material UI | UI Components |
-| Bootstrap 5 | Responsive Design |
-
----
-
-# 📂 Folder Structure
+You need Node.js 22 or newer.
 
 ```bash
-zerodha-clone/
-│
-├── backend/
-│
-├── frontend/
-│
-├── dashboard/
-│
-├── Screenshot/
-│
-└── README.md
-```
-
----
-
-# ⚙️ Installation
-
-## Clone Repository
-
-```bash
-git clone https://github.com/VarshaPatil18/zerodha-clone.git
-```
-
----
-
-## Install Dependencies
-
-### Backend
-
-```bash
-cd backend
 npm install
+npm run dev
 ```
 
-### Frontend
+Open http://localhost:5173. The first run downloads a temporary MongoDB. Its data is erased whenever the server stops or backend code changes.
 
-```bash
-cd frontend
-npm install
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runs the backend and frontend tests |
+| `npm run lint` | Checks the code for mistakes |
+| `npm run build` | Builds the website |
+
+## How it is built
+
+React and Vite in `frontend/`, Express and MongoDB in `backend/`.
+
+```
+frontend/src/pages       one file for each screen
+frontend/src/lib         API calls, login state, money formatting
+backend/src/trading.js   the trading rules, with no database or web code
+backend/src/orders.js    saves trades in database transactions
+backend/src/market.js    simulated prices
+api/index.js             entry point on Vercel
 ```
 
-### Dashboard
+### Decisions worth knowing
 
-```bash
-cd dashboard
-npm install
-```
+- **Money is stored in whole paise.** Decimal rupees cause small rounding errors that add up.
+- **The server sets the price.** The browser sends only the stock and quantity, so nobody can choose their own market price.
+- **Orders use database transactions.** The account and the order are saved together. A test sends ten orders at once and checks that the same money is never spent twice.
+- **Limit orders set money or shares aside.** You can't promise the same shares to two orders.
+- **Prices depend only on the stock and the time.** Nothing needs to run in the background, and every server shows the same price.
 
----
+### Known limits
 
-# 🔐 Environment Variables
+- Waiting limit orders are checked when you open or use the app. If a price is reached and then lost while you are away, the order does not run.
+- The market never closes, and there are no brokerage fees or taxes.
+- The login attempt limit is counted separately on each server.
 
-Create `.env` file inside backend folder.
+### Security
 
-```env
-PORT=3000
+Passwords are hashed with bcrypt. The login is a signed cookie that page scripts can't read. Every request is validated, and login attempts are limited.
 
-MONGO_URL=mongodb+srv://varshapyata18_db_user:varsha1810@zerodhaclonecluster.ozgerwe.mongodb.net/?appName=ZerodhaCloneCluster
-```
+## Deploy
 
----
+The repository is set up for Vercel with a MongoDB Atlas database. Set `MONGO_URL` and `JWT_SECRET` in the project's environment variables. [`backend/.env.example`](backend/.env.example) explains both.
 
-# ▶️ Run Project
+## History
 
-```bash
-npm start
-```
-
----
-
-# 🌐 Live Demo
-
-🔗 zerodha clone
-https://main.d1z5dhflw3h9v2.amplifyapp.com/
----
-
-# 📸 Screenshots
-
----
-
-# 🏠 Homepage
-
-| Landing Page | Market Section |
-|---------------|----------------|
-| ![](./Screenshot/homepage/homepage.png) | ![](./Screenshot/homepage/homepage1.png) |
-
-| Dashboard Preview | Features Section |
-|-------------------|------------------|
-| ![](./Screenshot/homepage/homepage2.png) | ![](./Screenshot/homepage/homepage3.png) |
-
-| Footer Section | Responsive View |
-|----------------|-----------------|
-| ![](./Screenshot/homepage/homepage4.png) | ![](./Screenshot/homepage/homepage5.png) |
-
----
-
-# 📊 Dashboard
-
-| Dashboard Main | Holdings |
-|----------------|----------|
-| ![](./Screenshot/dashboard/dashboard.png) | ![](./Screenshot/dashboard/dashboard1.png) |
-
-| Analytics | Portfolio |
-|------------|------------|
-| ![](./Screenshot/dashboard/dashboard2.png) | ![](./Screenshot/dashboard/dashboard3.png) |
-
----
-
-# 🛒 Product Page
-
-| Product Overview | Product Features |
-|------------------|------------------|
-| ![](./Screenshot/product/product.png) | ![](./Screenshot/product/product1.png) |
-
-| Trading Features | UI Components |
-|------------------|---------------|
-| ![](./Screenshot/product/product2.png) | ![](./Screenshot/product/product3.png) |
-
-| Responsive Product UI |
-|------------------------|
-| ![](./Screenshot/product/product4.png) |
-
----
-
-# 💰 Pricing Page
-
-| Pricing Section |
-|-----------------|
-| ![](./Screenshot/pricing/pricing.png) |
-
----
-
-# 🛠 Support Page
-
-| Support Main | Support Features |
-|---------------|------------------|
-| ![](./Screenshot/support/support.png) | ![](./Screenshot/support/support1.png) |
-
----
-
-# ℹ️ About Page
-
-| About Overview | Team / Details |
-|----------------|----------------|
-| ![](./Screenshot/about/about.png) | ![](./Screenshot/about/about1.png) |
-
----
-
-# 🔥 Backend Features
-
-- REST APIs
-- JWT Authentication
-- Password Encryption
-- MongoDB Integration
-- Protected Routes
-- Authentication Middleware
-
----
-
-# 🚀 Future Improvements
-
-- Real-time stock data
-- AI stock prediction
-- Dark mode
-- Trading simulation
-- Live charts
-- WebSocket integration
-
----
-
-# 🌍 Deployment
-
-| Service | Platform |
-|----------|----------|
-| Frontend | AWS Amplify |
-| Backend | Node.js |
-| Database | MongoDB Atlas |
-
----
-
-# ☁️ Cloud Deployment
-
-This project is deployed using AWS Amplify for fast and scalable frontend hosting.
-
-Deployment features:
-- Continuous Deployment
-- GitHub Integration
-- Automatic Builds
-- Fast Global CDN
-- Production Hosting
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome.
-
-Fork the repository and create a pull request.
-
----
-
-# 🙏 Acknowledgments
-
-Special thanks to:
-
-- Zerodha
-- Open Source Community
-- MERN Stack Developers
-
----
-
-# 📜 License
-
-This project is licensed under the MIT License.
-
----
-
-<h3 align="center">
-⭐ If you like this project, don't forget to star the repository!
-</h3>
+The first version was a front-end clone of a trading site with hardcoded numbers. This version is a rebuild with its own name and design, accounts, and working orders.
